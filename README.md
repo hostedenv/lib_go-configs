@@ -1,7 +1,7 @@
 # Go Configs Library
 
 [![Go Version](https://img.shields.io/badge/Go-1.24-blue.svg)](https://golang.org/)
-[![Version](https://img.shields.io/badge/Version-v1.0.0-green.svg)](https://github.com/hostedenv/hosted_go-config)
+[![Version](https://img.shields.io/badge/Version-v1.0.0-green.svg)](https://github.com/hostedenv/lib_go-configs)
 
 A flexible and type-safe configuration management library for Go applications.
 
@@ -21,7 +21,7 @@ The Go Configs library provides a simple and consistent way to manage applicatio
 ## Installation
 
 ```bash
-go get github.com/hostedenv/hosted_go-config
+go get github.com/hostedenv/lib_go-configs
 ```
 
 ## Usage
@@ -36,8 +36,8 @@ import (
     "fmt"
     "log"
 
-    "github.com/hostedenv/hosted_go-config/pkg/configs"
-    "github.com/hostedenv/hosted_go-config/pkg/configs/loaders"
+    "github.com/hostedenv/lib_go-configs/pkg/configs"
+    "github.com/hostedenv/lib_go-configs/pkg/configs/loaders"
 )
 
 func main() {
@@ -158,7 +158,7 @@ import (
     "context"
     "testing"
 
-    "github.com/hostedenv/hosted_go-config/pkg/configs"
+    "github.com/hostedenv/lib_go-configs/pkg/configs"
     "github.com/stretchr/testify/assert"
     "github.com/stretchr/testify/mock"
 )
