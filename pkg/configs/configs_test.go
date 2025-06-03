@@ -5,7 +5,6 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/hostedenv/hosted_go-applications/pkg/domain/entities"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 )
@@ -96,7 +95,7 @@ func TestConfigs_Load(t *testing.T) {
 
 func TestConfigs_Role(t *testing.T) {
 	t.Run("should return the role if role is set", func(t *testing.T) {
-		role := entities.EnvironmentRole("admin")
+		role := Role("admin")
 		c := &configs{role: role}
 		assert.Equal(t, role, c.Role())
 	})
@@ -104,7 +103,7 @@ func TestConfigs_Role(t *testing.T) {
 
 func TestConfigs_Environment(t *testing.T) {
 	t.Run("should return the environment scope if environment is set", func(t *testing.T) {
-		env := entities.EnvironmentScope("production")
+		env := Environment("production")
 		c := &configs{environment: env}
 		assert.Equal(t, env, c.Environment())
 	})
@@ -152,12 +151,12 @@ func TestConfigs_GetBoolConfig(t *testing.T) {
 	t.Run("should return error if config value cannot be converted to bool", func(t *testing.T) {
 		c := &configs{loadedConfigs: map[string]string{"key1": "not_a_bool"}}
 		_, err := c.GetBoolConfig("key1")
-		assert.EqualError(t, err, "config key key1 can not be converted to bool")
+		assert.EqualError(t, err, "config key key1 cannot be converted to bool")
 	})
 	t.Run("should return error on empty string", func(t *testing.T) {
 		c := &configs{loadedConfigs: map[string]string{"key1": ""}}
 		_, err := c.GetBoolConfig("key1")
-		assert.EqualError(t, err, "config key key1 can not be converted to bool")
+		assert.EqualError(t, err, "config key key1 cannot be converted to bool")
 	})
 	t.Run("should return error if the key does not exist", func(t *testing.T) {
 		c := &configs{loadedConfigs: map[string]string{}}
@@ -177,7 +176,7 @@ func TestConfigs_GetIntConfig(t *testing.T) {
 	t.Run("should return error if config value cannot be converted to int", func(t *testing.T) {
 		c := &configs{loadedConfigs: map[string]string{"key1": "not_an_int"}}
 		_, err := c.GetIntConfig("key1")
-		assert.EqualError(t, err, "config key key1 can not be converted to int")
+		assert.EqualError(t, err, "config key key1 cannot be converted to int")
 	})
 	t.Run("should return error if key does not exist", func(t *testing.T) {
 		c := &configs{loadedConfigs: map[string]string{}}
@@ -211,7 +210,7 @@ func TestConfigs_GetInt64Config(t *testing.T) {
 	t.Run("should return error if config value cannot be converted to int64", func(t *testing.T) {
 		c := &configs{loadedConfigs: map[string]string{"key1": "not_an_int64"}}
 		_, err := c.GetInt64Config("key1")
-		assert.EqualError(t, err, "config key key1 can not be converted to int64")
+		assert.EqualError(t, err, "config key key1 cannot be converted to int64")
 	})
 	t.Run("should return error if key does not exist", func(t *testing.T) {
 		c := &configs{loadedConfigs: map[string]string{}}
@@ -231,7 +230,7 @@ func TestConfigs_GetFloat64Config(t *testing.T) {
 	t.Run("should return error if config value cannot be converted to float64", func(t *testing.T) {
 		c := &configs{loadedConfigs: map[string]string{"key1": "not_a_float"}}
 		_, err := c.GetFloat64Config("key1")
-		assert.EqualError(t, err, "config key key1 can not be converted to float64")
+		assert.EqualError(t, err, "config key key1 cannot be converted to float64")
 	})
 	t.Run("should return error if key does not exist", func(t *testing.T) {
 		c := &configs{loadedConfigs: map[string]string{}}
@@ -271,7 +270,7 @@ func TestNewMockConfig(t *testing.T) {
 	t.Run("should create a mock config", func(t *testing.T) {
 		mockConfigs := NewMockConfigs()
 		assert.NotNil(t, mockConfigs)
-		assert.IsType(t, &configs{}, mockConfigs)
+		assert.IsType(t, &MockConfigs{}, mockConfigs)
 		assert.Implements(t, (*Configs)(nil), mockConfigs)
 	})
 }
