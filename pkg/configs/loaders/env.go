@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/hostedenv/hosted_go-config/pkg/configs"
+	"github.com/hostedenv/lib_go-config/pkg/configs"
 )
 
 type EnvVariablesConfigs struct {
