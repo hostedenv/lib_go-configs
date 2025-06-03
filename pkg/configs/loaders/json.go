@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/hostedenv/lib_go-config/pkg/configs"
+	"github.com/hostedenv/lib_go-configs/pkg/configs"
 )
 
 type JsonFileConfigs struct {
