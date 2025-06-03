@@ -1,4 +1,4 @@
-module github.com/hostedenv/lib_go-config
+module github.com/hostedenv/lib_go-configs
 
 go 1.24.0
 
