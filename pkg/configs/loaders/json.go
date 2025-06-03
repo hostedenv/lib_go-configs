@@ -4,8 +4,9 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"github.com/hostedenv/hosted_go-config/pkg/configs"
 	"os"
+
+	"github.com/hostedenv/hosted_go-config/pkg/configs"
 )
 
 type JsonFileConfigs struct {

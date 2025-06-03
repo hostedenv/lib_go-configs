@@ -3,7 +3,6 @@ package configs
 import (
 	"context"
 
-	"github.com/hostedenv/hosted_go-applications/pkg/domain/entities"
 	"github.com/stretchr/testify/mock"
 )
 
@@ -41,14 +40,14 @@ func (m *MockConfigs) AppVersion() string {
 	return args.String(0)
 }
 
-func (m *MockConfigs) Role() entities.EnvironmentRole {
+func (m *MockConfigs) Role() Role {
 	args := m.Called()
-	return args.Get(0).(entities.EnvironmentRole)
+	return args.Get(0).(Role)
 }
 
-func (m *MockConfigs) Environment() entities.EnvironmentScope {
+func (m *MockConfigs) Environment() Environment {
 	args := m.Called()
-	return args.Get(0).(entities.EnvironmentScope)
+	return args.Get(0).(Environment)
 }
 
 func (m *MockConfigs) GetConfig(key string) (string, error) {

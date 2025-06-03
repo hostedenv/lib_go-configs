@@ -3,7 +3,6 @@ module github.com/hostedenv/hosted_go-config
 go 1.24.0
 
 require (
-	github.com/hostedenv/hosted_go-applications v1.2.0
 	github.com/stretchr/testify v1.10.0
 )
 

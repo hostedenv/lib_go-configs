@@ -4,9 +4,37 @@ import (
 	"context"
 	"fmt"
 	"strconv"
-
-	"github.com/hostedenv/hosted_go-applications/pkg/domain/entities"
 )
+
+// Tag is a key-value pair of string that can be used to identify a configuration or resource
+type Tag string
+
+// Role is the role of an application environment
+type Role string
+
+// Environment is the environment of an application
+type Environment string
+
+const (
+	LocalEnvironment       Environment = "local"
+	RemoteEnvironment      Environment = "remote"
+	DevelopmentEnvironment Environment = "development"
+	TestEnvironment        Environment = "test"
+	StagingEnvironment     Environment = "staging"
+	SandboxEnvironment     Environment = "sandbox"
+	ProductionEnvironment  Environment = "production"
+)
+
+const (
+	ApiRole      Role = "api"
+	ConsumerRole Role = "consumer"
+	HandlerRole  Role = "handler"
+	WorkerRole   Role = "worker"
+)
+
+func NewTag(key, value string) Tag {
+	return Tag(fmt.Sprintf("%s:%s", key, value))
+}
 
 type LoadedConfigs map[string]string
 
@@ -17,8 +45,8 @@ type ConfigLoader interface {
 type Configs interface {
 	AppName() string
 	AppVersion() string
-	Role() entities.EnvironmentRole
-	Environment() entities.EnvironmentScope
+	Role() Role
+	Environment() Environment
 	GetConfig(key string) (string, error)
 	GetBoolConfig(key string) (*bool, error)
 	GetIntConfig(key string) (*int, error)
@@ -32,8 +60,8 @@ type Configs interface {
 type configs struct {
 	appName       string
 	appVersion    string
-	role          entities.EnvironmentRole
-	environment   entities.EnvironmentScope
+	role          Role
+	environment   Environment
 	loader        ConfigLoader
 	configKeys    []string
 	loadedConfigs map[string]string
@@ -53,11 +81,11 @@ func (c *configs) AppVersion() string {
 	return c.appVersion
 }
 
-func (c *configs) Role() entities.EnvironmentRole {
+func (c *configs) Role() Role {
 	return c.role
 }
 
-func (c *configs) Environment() entities.EnvironmentScope {
+func (c *configs) Environment() Environment {
 	return c.environment
 }
 
@@ -152,5 +180,5 @@ func configNotFoundError(key string) error {
 }
 
 func configCannotBeConverted(key, parseType string) error {
-	return fmt.Errorf("config key %s can not be converted to %s", key, parseType)
+	return fmt.Errorf("config key %s cannot be converted to %s", key, parseType)
 }
