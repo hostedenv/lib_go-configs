@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/joho/godotenv"
+
 	"github.com/hostedenv/lib_go-configs/pkg/configs"
 )
 
@@ -18,7 +20,12 @@ func NewEnvVariablesConfigs() *EnvVariablesConfigs {
 func (e *EnvVariablesConfigs) Load(ctx context.Context, keys []string) (configs.LoadedConfigs, error) {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
+	err := godotenv.Load()
+	if err != nil {
+		return nil, err
+	}
 	loadedConfigs := configs.LoadedConfigs{}
+
 	for _, key := range keys {
 		value, ok := os.LookupEnv(key)
 		if !ok {
