@@ -24,7 +24,8 @@ func (e *EnvVariablesConfigs) Load(ctx context.Context, keys []string) (configs.
 	if err != nil {
 		return nil, err
 	}
-	var loadedConfigs configs.LoadedConfigs
+	loadedConfigs := configs.LoadedConfigs{}
+
 	for _, key := range keys {
 		value, ok := os.LookupEnv(key)
 		if !ok {
