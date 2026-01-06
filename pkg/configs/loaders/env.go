@@ -20,7 +20,6 @@ func NewEnvVariablesConfigs() *EnvVariablesConfigs {
 func (e *EnvVariablesConfigs) Load(ctx context.Context, keys []string) (configs.LoadedConfigs, error) {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	// Ignore error if .env file doesn't exist, as environment variables might already be loaded
 	_ = godotenv.Load()
 	loadedConfigs := configs.LoadedConfigs{}
 
