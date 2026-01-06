@@ -20,10 +20,7 @@ func NewEnvVariablesConfigs() *EnvVariablesConfigs {
 func (e *EnvVariablesConfigs) Load(ctx context.Context, keys []string) (configs.LoadedConfigs, error) {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	err := godotenv.Load()
-	if err != nil {
-		return nil, err
-	}
+	_ = godotenv.Load()
 	loadedConfigs := configs.LoadedConfigs{}
 
 	for _, key := range keys {
