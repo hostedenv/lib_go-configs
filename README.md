@@ -11,7 +11,7 @@ The Go Configs library provides a simple and consistent way to manage applicatio
 
 ## Features
 
-- Load configurations from multiple sources (environment variables, JSON files)
+- Load configurations from multiple sources (environment variables, JSON files, .dat files)
 - Type-safe configuration retrieval (string, bool, int, int64, float64)
 - Builder pattern for easy configuration
 - Support for different application environments and roles
@@ -103,6 +103,34 @@ if err != nil {
     log.Fatalf("Failed to load configurations: %v", err)
 }
 ```
+
+### Using .dat File Loader (Non-conventional Format)
+
+The `.dat` file loader reads configurations from a specially encoded file format. This format is designed for secure configuration storage in Kubernetes environments where configurations are stored as Secrets.
+
+```go
+// Create a .dat file loader
+datLoader := loaders.NewDatFileConfigs("/etc/app/config.dat")
+
+// Use the .dat loader
+cfg := configs.NewConfigs().
+        WithConfig("DATABASE_URL").
+        WithConfig("API_KEY").
+        WithConfig("DEBUG_MODE").
+        WithLoader(datLoader)
+
+// Load configurations
+loadedCfg, err := cfg.Load(context.Background())
+if err != nil {
+    log.Fatalf("Failed to load configurations: %v", err)
+}
+
+// Get configurations
+dbURL, _ := loadedCfg.GetConfig("DATABASE_URL")
+apiKey, _ := loadedCfg.GetConfig("API_KEY")
+```
+
+**Note**: The `.dat` file format uses a non-conventional encoding (base64 with custom prefix/suffix) that can only be decoded by this library. This provides an additional layer of security for sensitive configuration data.
 
 ### Environment and Role Support
 
