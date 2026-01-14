@@ -37,15 +37,11 @@ func (d *DatFileConfigs) Load(ctx context.Context, keys []string) (configs.Loade
 		return nil, fmt.Errorf("failed to decode config data: %w", err)
 	}
 
-	// Extract only the requested keys
 	response := make(configs.LoadedConfigs)
 	for _, key := range keys {
 		value, ok := configMap[key]
 		if !ok {
 			return nil, fmt.Errorf("config key %s not found", key)
-		}
-		if strings.Contains(value, "\n") {
-			fmt.Printf("[DEBUG] DatFileConfigs.Load: %s", value)
 		}
 		response[key] = value
 	}
@@ -82,13 +78,6 @@ func (d *DatFileConfigs) decodeConfigData(encodedData string) (map[string]string
 	var configMap map[string]string
 	if err = json.Unmarshal(jsonData, &configMap); err != nil {
 		return nil, fmt.Errorf("failed to unmarshal JSON: %w", err)
-	}
-
-	// Debug: Check for newlines in decoded values
-	for key, value := range configMap {
-		if strings.Contains(value, "\n") {
-			fmt.Printf("[DEBUG] DatFileConfigs.decodeConfigData: Key '%s' has %s value", key, value)
-		}
 	}
 
 	return configMap, nil
