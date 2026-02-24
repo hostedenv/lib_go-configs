@@ -77,12 +77,22 @@ func TestConfigs_Load(t *testing.T) {
 
 	t.Run("should load configuration successfully", func(t *testing.T) {
 		mockLoader := new(MockConfigLoader)
-		mockLoader.On("Load", mock.Anything, mock.Anything).Return(LoadedConfigs{"key1": "value1"}, nil)
+		mockLoader.On("Load", mock.Anything, mock.Anything).Return(LoadedConfigs{
+			"APP_NAME":    "TestApp",
+			"APP_VERSION": "v1.0.0",
+			"ROLE":        "api",
+			"ENVIRONMENT": "test",
+			"key1":        "value1",
+		}, nil)
 
 		c := &configs{loader: mockLoader}
 		loaded, err := c.Load(context.Background())
 		assert.NoError(t, err)
 		assert.Equal(t, "value1", loaded.(*configs).loadedConfigs["key1"])
+		assert.Equal(t, "TestApp", loaded.(*configs).appName)
+		assert.Equal(t, "v1.0.0", loaded.(*configs).appVersion)
+		assert.Equal(t, Role("api"), loaded.(*configs).role)
+		assert.Equal(t, Environment("test"), loaded.(*configs).environment)
 	})
 	t.Run("should return error if loader return error", func(t *testing.T) {
 		mockLoader := NewMockConfigLoader()
@@ -90,6 +100,72 @@ func TestConfigs_Load(t *testing.T) {
 		c := &configs{loader: mockLoader}
 		_, err := c.Load(context.Background())
 		assert.Error(t, err)
+	})
+
+	t.Run("should return error if APP_NAME is missing", func(t *testing.T) {
+		mockLoader := new(MockConfigLoader)
+		mockLoader.On("Load", mock.Anything, mock.Anything).Return(LoadedConfigs{
+			"APP_VERSION": "v1.0.0",
+			"ROLE":        "api",
+			"ENVIRONMENT": "test",
+		}, nil)
+
+		c := &configs{loader: mockLoader}
+		_, err := c.Load(context.Background())
+		assert.EqualError(t, err, "required config APP_NAME not found or empty")
+	})
+
+	t.Run("should return error if APP_NAME is empty", func(t *testing.T) {
+		mockLoader := new(MockConfigLoader)
+		mockLoader.On("Load", mock.Anything, mock.Anything).Return(LoadedConfigs{
+			"APP_NAME":    "",
+			"APP_VERSION": "v1.0.0",
+			"ROLE":        "api",
+			"ENVIRONMENT": "test",
+		}, nil)
+
+		c := &configs{loader: mockLoader}
+		_, err := c.Load(context.Background())
+		assert.EqualError(t, err, "required config APP_NAME not found or empty")
+	})
+
+	t.Run("should return error if APP_VERSION is missing", func(t *testing.T) {
+		mockLoader := new(MockConfigLoader)
+		mockLoader.On("Load", mock.Anything, mock.Anything).Return(LoadedConfigs{
+			"APP_NAME":    "TestApp",
+			"ROLE":        "api",
+			"ENVIRONMENT": "test",
+		}, nil)
+
+		c := &configs{loader: mockLoader}
+		_, err := c.Load(context.Background())
+		assert.EqualError(t, err, "required config APP_VERSION not found or empty")
+	})
+
+	t.Run("should return error if ROLE is missing", func(t *testing.T) {
+		mockLoader := new(MockConfigLoader)
+		mockLoader.On("Load", mock.Anything, mock.Anything).Return(LoadedConfigs{
+			"APP_NAME":    "TestApp",
+			"APP_VERSION": "v1.0.0",
+			"ENVIRONMENT": "test",
+		}, nil)
+
+		c := &configs{loader: mockLoader}
+		_, err := c.Load(context.Background())
+		assert.EqualError(t, err, "required config ROLE not found or empty")
+	})
+
+	t.Run("should return error if ENVIRONMENT is missing", func(t *testing.T) {
+		mockLoader := new(MockConfigLoader)
+		mockLoader.On("Load", mock.Anything, mock.Anything).Return(LoadedConfigs{
+			"APP_NAME":    "TestApp",
+			"APP_VERSION": "v1.0.0",
+			"ROLE":        "api",
+		}, nil)
+
+		c := &configs{loader: mockLoader}
+		_, err := c.Load(context.Background())
+		assert.EqualError(t, err, "required config ENVIRONMENT not found or empty")
 	})
 }
 
