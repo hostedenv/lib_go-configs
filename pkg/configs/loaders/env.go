@@ -24,11 +24,16 @@ func (e *EnvVariablesConfigs) Load(ctx context.Context, keys []string) (configs.
 	loadedConfigs := configs.LoadedConfigs{}
 
 	for _, key := range keys {
+		// Skip if already loaded as required key
+		if _, exists := loadedConfigs[key]; exists {
+			continue
+		}
 		value, ok := os.LookupEnv(key)
 		if !ok {
 			return nil, fmt.Errorf("environment variable %s not found", key)
 		}
 		loadedConfigs[key] = value
 	}
+
 	return loadedConfigs, nil
 }

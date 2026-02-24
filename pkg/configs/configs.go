@@ -159,10 +159,42 @@ func (c *configs) Load(ctx context.Context) (Configs, error) {
 	if c.loader == nil {
 		return nil, fmt.Errorf("loader not defined")
 	}
-	loadedConfigs, err := c.loader.Load(ctx, c.configKeys)
+
+	// Add required keys to the list
+	requiredKeys := []string{"APP_NAME", "APP_VERSION", "ROLE", "ENVIRONMENT"}
+	allKeys := append(c.configKeys, requiredKeys...)
+
+	loadedConfigs, err := c.loader.Load(ctx, allKeys)
 	if err != nil {
 		return nil, err
 	}
+
+	// Validate required keys are present and not empty
+	appName, ok := loadedConfigs["APP_NAME"]
+	if !ok || appName == "" {
+		return nil, fmt.Errorf("required config APP_NAME not found or empty")
+	}
+
+	appVersion, ok := loadedConfigs["APP_VERSION"]
+	if !ok || appVersion == "" {
+		return nil, fmt.Errorf("required config APP_VERSION not found or empty")
+	}
+
+	roleStr, ok := loadedConfigs["ROLE"]
+	if !ok || roleStr == "" {
+		return nil, fmt.Errorf("required config ROLE not found or empty")
+	}
+
+	envStr, ok := loadedConfigs["ENVIRONMENT"]
+	if !ok || envStr == "" {
+		return nil, fmt.Errorf("required config ENVIRONMENT not found or empty")
+	}
+
+	c.appName = appName
+	c.appVersion = appVersion
+	c.role = Role(roleStr)
+	c.environment = Environment(envStr)
+
 	c.loadedConfigs = loadedConfigs
 	for key, value := range loadedConfigs {
 		c.loadedConfigs[key] = value
