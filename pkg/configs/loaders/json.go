@@ -13,24 +13,44 @@ type JsonFileConfigs struct {
 	path string
 }
 
+func NewJsonFileConfigs(path string) *JsonFileConfigs {
+	return &JsonFileConfigs{path: path}
+}
+
 func (j *JsonFileConfigs) Load(ctx context.Context, keys []string) (configs.LoadedConfigs, error) {
-	ctx, cancel := context.WithCancel(ctx)
-	defer cancel()
-	var loadedConfigs configs.LoadedConfigs
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	file, err := os.ReadFile(j.path)
 	if err != nil {
 		return nil, err
 	}
-	err = json.Unmarshal(file, &loadedConfigs)
-	if err != nil {
+	var raw map[string]any
+	if err = json.Unmarshal(file, &raw); err != nil {
 		return nil, err
 	}
-	var response configs.LoadedConfigs
+	response := make(configs.LoadedConfigs, len(keys))
 	for _, key := range keys {
-		if _, ok := loadedConfigs[key]; !ok {
+		value, ok := raw[key]
+		if !ok {
 			return nil, fmt.Errorf("config key %s not found", key)
 		}
-		response[key] = loadedConfigs[key]
+		response[key] = stringifyConfigValue(value)
 	}
 	return response, nil
+}
+
+func stringifyConfigValue(value any) string {
+	switch typed := value.(type) {
+	case nil:
+		return ""
+	case string:
+		return typed
+	default:
+		encoded, err := json.Marshal(typed)
+		if err != nil {
+			return fmt.Sprint(typed)
+		}
+		return string(encoded)
+	}
 }

@@ -1,7 +1,7 @@
 # Go Configs Library
 
 [![Go Version](https://img.shields.io/badge/Go-1.24-blue.svg)](https://golang.org/)
-[![Version](https://img.shields.io/badge/Version-v1.0.0-green.svg)](https://github.com/hostedenv/lib_go-configs)
+[![Version](https://img.shields.io/badge/Version-v0.1.15-green.svg)](https://github.com/hostedenv/lib_go-configs)
 
 A flexible and type-safe configuration management library for Go applications.
 
@@ -106,7 +106,7 @@ if err != nil {
 
 ### Using .dat File Loader (Non-conventional Format)
 
-The `.dat` file loader reads configurations from a specially encoded file format. This format is designed for secure configuration storage in Kubernetes environments where configurations are stored as Secrets.
+The `.dat` file loader reads configurations from a specially encoded file format used by some Hostedenv deployments. The encoding is reversible and is not encryption.
 
 ```go
 // Create a .dat file loader
@@ -130,7 +130,7 @@ dbURL, _ := loadedCfg.GetConfig("DATABASE_URL")
 apiKey, _ := loadedCfg.GetConfig("API_KEY")
 ```
 
-**Note**: The `.dat` file format uses a non-conventional encoding (base64 with custom prefix/suffix) that can only be decoded by this library. This provides an additional layer of security for sensitive configuration data.
+**Note**: The `.dat` format is reversible encoding, not encryption. Treat `.dat` files as secrets and protect them with filesystem or secret-store permissions.
 
 ### Environment and Role Support
 
