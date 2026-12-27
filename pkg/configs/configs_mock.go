@@ -92,16 +92,16 @@ func (m *MockConfigs) GetFloat64Config(key string) (*float64, error) {
 
 func (m *MockConfigs) WithConfig(key string) Configs {
 	args := m.Called(key)
-	if args.Get(1) != nil {
-		return args.Get(0).(Configs)
+	if value := args.Get(0); value != nil {
+		return value.(Configs)
 	}
 	return nil
 }
 
 func (m *MockConfigs) WithLoader(loader ConfigLoader) Configs {
 	args := m.Called(loader)
-	if args.Get(1) != nil {
-		return args.Get(0).(Configs)
+	if value := args.Get(0); value != nil {
+		return value.(Configs)
 	}
 	return nil
 }

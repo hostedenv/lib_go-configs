@@ -26,6 +26,8 @@ go get github.com/hostedenv/lib_go-configs
 
 ## Usage
 
+Every call to `Load` also requires non-empty `APP_NAME`, `APP_VERSION`, `ROLE`, and `ENVIRONMENT` values from the configured loader, even if they are not added with `WithConfig`.
+
 ### Basic Usage
 
 ```go
@@ -65,7 +67,7 @@ func main() {
     if err != nil {
         log.Fatalf("Failed to get DATABASE_URL: %v", err)
     }
-    fmt.Printf("Database URL: %s\n", dbURL)
+    fmt.Printf("Database URL loaded: %t\n", dbURL != "")
 
     // Get boolean configuration
     debugMode, err := loadedCfg.GetBoolConfig("DEBUG_MODE")
@@ -85,16 +87,27 @@ func main() {
 
 ### Using JSON File Loader
 
+The JSON loader reads requested keys from the top level of the file. Dotted keys are treated literally; nested paths are not traversed. For example, this file can be used with the configuration below:
+
+```json
+{
+  "APP_NAME": "my-app",
+  "APP_VERSION": "1.0.0",
+  "ROLE": "api",
+  "ENVIRONMENT": "production",
+  "DATABASE_URL": "postgres://localhost/my-app",
+  "API_KEY": "replace-with-a-secret"
+}
+```
+
 ```go
 // Create a JSON file loader
-jsonLoader := &loaders.JsonFileConfigs{
-    Path: "config.json",
-}
+jsonLoader := loaders.NewJsonFileConfigs("config.json")
 
 // Use the JSON loader
 cfg := configs.NewConfigs().
-        WithConfig("database.url").
-        WithConfig("api.key").
+        WithConfig("DATABASE_URL").
+        WithConfig("API_KEY").
         WithLoader(jsonLoader)
 
 // Load configurations

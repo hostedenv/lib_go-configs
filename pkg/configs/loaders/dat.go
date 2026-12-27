@@ -22,13 +22,17 @@ func NewDatFileConfigs(path string) *DatFileConfigs {
 }
 
 func (d *DatFileConfigs) Load(ctx context.Context, keys []string) (configs.LoadedConfigs, error) {
-	ctx, cancel := context.WithCancel(ctx)
-	defer cancel()
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 
 	// Read the .dat file
 	fileData, err := os.ReadFile(d.Path)
 	if err != nil {
 		return nil, fmt.Errorf("failed to read config file %s: %w", d.Path, err)
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
 	}
 
 	// Decode the non-conventional format
@@ -39,11 +43,17 @@ func (d *DatFileConfigs) Load(ctx context.Context, keys []string) (configs.Loade
 
 	response := make(configs.LoadedConfigs)
 	for _, key := range keys {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
 		value, ok := configMap[key]
 		if !ok {
 			return nil, fmt.Errorf("config key %s not found", key)
 		}
 		response[key] = value
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
 	}
 
 	return response, nil
